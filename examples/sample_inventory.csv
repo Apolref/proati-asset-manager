@@ -1,0 +1,7 @@
+Id,Tipo,Avarias de Funcionamento (Software/Hardware),Avarias Visuais (Físicas),Status,Data inspeção,Link das fotos
+NB-01,Note,Provável falha na placa de rede Wi-Fi,Bom Estado,Inutilizado,10/06/2026,
+NB-02,Note,Aparentemente OK,Bom Estado,Perfeito,10/06/2026,
+NB-03,Note,Diagnóstico pendente,Webcam danificada e riscos superficiais,Prova Diagnóstica,10/06/2026,
+NB-04,Note,Bateria não segura carga fora da tomada,Tecla solta,Funciona com Restrições,11/06/2026,
+NB-05,Note,Sistema operacional corrompido,Bom Estado,Formatar,11/06/2026,
+DSK-01,Desktop,Aparentemente OK,Gabinete com marcas de uso,Perfeito,12/06/2026,

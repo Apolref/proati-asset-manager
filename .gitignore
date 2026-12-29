@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Environment & Local DB / Local School Data (never commit real school data)
+.env
+*.db
+*.sqlite
+*.sqlite3
+data_local/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

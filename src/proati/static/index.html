@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROATI Asset Manager</title>
+  <style>
+    :root {
+      --bg: #0a0f1c;
+      --sidebar: #0f172a;
+      --surface: #131d33;
+      --surface-hover: #1a2744;
+      --input: #0b1222;
+      --border: #23304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fa;
+      --sidebar: #ffffff;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --input: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --purple: #9333ea;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* SIDEBAR */
+    aside {
+      width: 236px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.15rem 0.9rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.25rem 0.4rem 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+    .brand h1 { font-size: 0.95rem; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: transparent; color: var(--muted); border: none;
+      border-radius: 9px; padding: 0.62rem 0.75rem; font-size: 0.87rem;
+      font-weight: 600; cursor: pointer; text-align: left; width: 100%;
+      transition: 0.15s;
+    }
+    .nav-item:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-item.active {
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--primary);
+    }
+    button:focus:not(:focus-visible) { outline: none; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .nav-count {
+      font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.45rem;
+      border-radius: 999px; background: var(--surface-hover); color: var(--muted);
+    }
+    .nav-item.active .nav-count { background: var(--primary); color: #fff; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+      display: flex; flex-direction: column; gap: 0.45rem;
+    }
+
+    /* MAIN SHELL */
+    .shell { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+    }
+    .topbar-title h2 { font-size: 1.05rem; font-weight: 800; }
+    .topbar-title span { font-size: 0.78rem; color: var(--muted); }
+    .topbar-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+    main { padding: 1.25rem 1.5rem 2rem; max-width: 1180px; width: 100%; }
+
+    /* COMPACT KPI STRIP */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .kpi-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .kpi-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .kpi-row { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.2rem; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; line-height: 1.1; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-ok { color: var(--ok); }
+    .c-primary { color: var(--primary); }
+    .c-danger { color: var(--danger); }
+
+    /* SLIM HEALTH BAR */
+    .health-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 1.1rem;
+    }
+    .health-track {
+      height: 8px; border-radius: 999px; overflow: hidden;
+      display: flex; background: var(--input);
+    }
+    .health-seg { height: 100%; cursor: pointer; transition: width 0.25s ease; }
+    .health-legend {
+      display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.5rem;
+      font-size: 0.75rem; color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      cursor: pointer; padding: 0.1rem 0.4rem; border-radius: 6px;
+    }
+    .legend-item:hover { background: var(--surface-hover); color: var(--text); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* PANELS & CARDS */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+
+    /* SINGLE CLEAN TOOLBAR */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    .search-box { flex: 1; min-width: 210px; }
+    .seg-group {
+      display: inline-flex; background: var(--input); border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px;
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.79rem;
+      font-weight: 600; cursor: pointer; transition: 0.15s; white-space: nowrap;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+    .seg-btn:hover:not(.active) { color: var(--text); }
+
+    input, select, textarea {
+      background: var(--input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.46rem 0.72rem; font-size: 0.84rem; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary); border-color: transparent;
+    }
+
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 0.46rem 0.88rem; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; justify-content: center; gap: 0.35rem;
+      transition: 0.15s; white-space: nowrap;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface-hover); border-color: var(--primary); }
+    .btn-sm { padding: 0.28rem 0.6rem; font-size: 0.76rem; }
+    .btn-ok { background: #16a34a; color: #fff; }
+    .btn-ok:hover { background: #15803d; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-alert-active { background: rgba(239, 68, 68, 0.18); color: #ef4444; border: 1px solid #ef4444; }
+
+    /* CLEAN 5-COLUMN TABLE (NO OVERFLOW) */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      text-align: left; padding: 0.62rem 0.65rem;
+      border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    th {
+      color: var(--muted); font-size: 0.71rem; text-transform: uppercase;
+      letter-spacing: 0.05em; white-space: nowrap; font-weight: 700;
+    }
+    th.sortable { cursor: pointer; user-select: none; transition: color 0.15s; }
+    th.sortable:hover { color: var(--text); }
+    th.sortable.sorted { color: var(--primary); }
+    .sort-arrow {
+      display: inline-block; margin-left: 0.28rem; font-size: 0.65rem;
+      opacity: 0.35; vertical-align: middle;
+    }
+    th.sortable.sorted .sort-arrow { opacity: 1; color: var(--primary); }
+    tbody tr { transition: background 0.12s; }
+    tbody tr:hover { background: var(--surface-hover); }
+    .asset-cell { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+    .type-chip {
+      font-size: 0.69rem; font-weight: 700; padding: 0.1rem 0.42rem;
+      border-radius: 5px; background: var(--input); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block; padding: 0.17rem 0.52rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+    }
+    .st-PERFECT { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+    .st-RESTRICTED { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+    .st-NEEDS_FORMAT { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+    .st-MAINTENANCE { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+    .st-PENDING_DIAGNOSIS { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+    .st-UNUSABLE { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+    .st-ACTIVE { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+    .st-RETURNED { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+    .st-CANCELLED { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+
+    .alert-pill {
+      display: inline-block; padding: 0.12rem 0.42rem; border-radius: 5px;
+      background: rgba(239, 68, 68, 0.15); color: #ef4444;
+      font-size: 0.71rem; font-weight: 700; margin-right: 0.25rem; white-space: nowrap;
+    }
+
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 0.85rem; flex-wrap: wrap; gap: 0.5rem;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .page-btns { display: flex; gap: 0.35rem; align-items: center; }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      display: none; place-items: center; z-index: 100; padding: 1rem;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; width: 100%; max-width: 580px; max-height: 88vh;
+      overflow-y: auto; padding: 1.25rem 1.35rem; box-shadow: var(--shadow);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 0.7rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { font-size: 1rem; font-weight: 800; }
+    .modal-tabs { display: flex; gap: 0.35rem; margin-bottom: 1rem; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.22rem; font-weight: 600; }
+    .field input, .field select { width: 100%; }
+    .modal-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border);
+      gap: 0.5rem;
+    }
+
+    .guide-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+    }
+    .guide-step {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.95rem;
+    }
+    .guide-step h3 { font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--primary); }
+    .guide-step p { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.5rem; }
+    pre {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+      padding: 0.55rem 0.7rem; font-size: 0.76rem; overflow-x: auto; color: var(--text);
+    }
+    code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; }
+    .muted { color: var(--muted); font-size: 0.77rem; }
+    .empty { color: var(--muted); text-align: center; padding: 1.8rem; font-size: 0.86rem; }
+
+    .toast {
+      position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 130;
+      padding: 0.75rem 1.05rem; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+      max-width: 420px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); display: none;
+    }
+    .toast.ok { background: #14532d; border: 1px solid #22c55e; color: #dcfce7; }
+    .toast.err { background: #7f1d1d; border: 1px solid #ef4444; color: #fee2e2; }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: static; }
+      .nav-list { flex-direction: row; overflow-x: auto; }
+      .sidebar-footer { flex-direction: row; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">PA</div>
+      <div>
+        <h1>PROATI Assets</h1>
+        <p id="brand-subtitle">Gestão Escolar de TI</p>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-item active" data-tab="inventory" onclick="switchTab('inventory')">
+        <span>Inventário</span>
+        <span class="nav-count" id="nav-count-eq">0</span>
+      </button>
+      <button class="nav-item" data-tab="reservations" onclick="switchTab('reservations')">
+        <span>Reservas</span>
+        <span class="nav-count" id="nav-count-res">0</span>
+      </button>
+      <button class="nav-item" data-tab="csv" onclick="switchTab('csv')">
+        <span>Planilhas CSV</span>
+      </button>
+      <button class="nav-item" data-tab="guide" onclick="switchTab('guide')">
+        <span>Guia PROATI</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm" id="btn-theme" onclick="toggleTheme()">Tema Claro</button>
+      <a class="btn btn-ghost btn-sm" href="/docs" target="_blank">API Swagger (/docs)</a>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="page-heading">Inventário de Equipamentos</h2>
+        <span id="page-sub">Visão geral do parque de TI, telemetria e vistorias</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="refreshAll()">Atualizar</button>
+        <button class="btn btn-ghost btn-sm" onclick="downloadCsv()">Exportar CSV</button>
+        <button class="btn btn-sm" id="primary-cta" onclick="openCreateEquipmentModal()">+ Novo Ativo</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpi-grid">
+        <div class="kpi-card" onclick="quickFilter('all')">
+          <div class="kpi-label">Total de Ativos</div>
+          <div class="kpi-row"><div class="kpi-value" id="kpi-total">—</div></div>
+          <div class="kpi-sub" id="kpi-types">Carregando...</div>
+        </div>
+        <div class="kpi-card" onclick="quickFilter('available')">
+          <div class="kpi-label">Disponíveis</div>
+          <div class="kpi-row"><div class="kpi-value c-ok" id="kpi-available">—</div></div>
+          <div class="kpi-sub" id="kpi-rate">—</div>
+        </div>
+        <div class="kpi-card" onclick="switchTab('reservations')">
+          <div class="kpi-label">Em Uso Agora</div>
+          <div class="kpi-row"><div class="kpi-value c-primary" id="kpi-reservations">—</div></div>
+          <div class="kpi-sub">Reservas ativas no turno</div>
+        </div>
+        <div class="kpi-card" onclick="quickFilter('alerts')">
+          <div class="kpi-label">Com Alertas</div>
+          <div class="kpi-row"><div class="kpi-value c-danger" id="kpi-alerts">—</div></div>
+          <div class="kpi-sub">Disco, bateria ou rede</div>
+        </div>
+      </section>
+
+      <section class="health-strip">
+        <div class="health-track" id="health-bar"></div>
+        <div class="health-legend" id="health-legend"></div>
+      </section>
+
+      <!-- PANEL 1: INVENTÁRIO -->
+      <section id="panel-inventory" class="panel active">
+        <div class="card">
+          <div class="toolbar">
+            <input class="search-box" id="filter-search" placeholder="Buscar por ID, SN, patrimônio SEDUC ou hostname..." oninput="currentPage = 1; renderEquipments()" />
+            <div class="seg-group" id="type-seg">
+              <button class="seg-btn active" data-type="" onclick="setTypeFilter('')">Todos</button>
+              <button class="seg-btn" data-type="Notebook" onclick="setTypeFilter('Notebook')">Notebooks</button>
+              <button class="seg-btn" data-type="Tablet" onclick="setTypeFilter('Tablet')">Tablets</button>
+            </div>
+            <select id="filter-status" onchange="currentPage = 1; renderEquipments()">
+              <option value="">Todos os status</option>
+              <option value="PERFECT">Perfeito</option>
+              <option value="RESTRICTED">Com Restrições</option>
+              <option value="PENDING_DIAGNOSIS">Diag. Pendente</option>
+              <option value="NEEDS_FORMAT">Formatar</option>
+              <option value="MAINTENANCE">Manutenção / Garantia</option>
+              <option value="UNUSABLE">Inutilizado</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btn-only-alerts" onclick="toggleAlertsFilter()">Alertas</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr id="eq-thead-row">
+                  <th class="sortable sorted" data-sort="asset_tag" onclick="toggleEqSort('asset_tag')">Ativo<span class="sort-arrow">▲</span></th>
+                  <th class="sortable" data-sort="sn" onclick="toggleEqSort('sn')">SN / Patrimônio<span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-sort="status" onclick="toggleEqSort('status')">Status<span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-sort="telemetry" onclick="toggleEqSort('telemetry')">Telemetria &amp; Saúde<span class="sort-arrow">⇅</span></th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="equipments-tbody">
+                <tr><td colspan="5" class="empty">Carregando inventário...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <span id="inventory-count">—</span>
+            <div class="page-btns">
+              <button class="btn btn-ghost btn-sm" id="btn-prev" onclick="changePage(-1)">Anterior</button>
+              <span id="page-indicator">1 / 1</span>
+              <button class="btn btn-ghost btn-sm" id="btn-next" onclick="changePage(1)">Próxima</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: RESERVAS -->
+      <section id="panel-reservations" class="panel">
+        <div class="card">
+          <div class="toolbar">
+            <input class="search-box" id="res-filter-search" placeholder="Buscar por professor(a), turma, disciplina ou ativo..." oninput="renderReservations()" />
+            <div class="seg-group" id="res-status-seg">
+              <button class="seg-btn active" data-st="" onclick="setResStatusFilter('')">Todas</button>
+              <button class="seg-btn" data-st="ACTIVE" onclick="setResStatusFilter('ACTIVE')">Ativas</button>
+              <button class="seg-btn" data-st="RETURNED" onclick="setResStatusFilter('RETURNED')">Devolvidas</button>
+              <button class="seg-btn" data-st="CANCELLED" onclick="setResStatusFilter('CANCELLED')">Canceladas</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr id="res-thead-row">
+                  <th class="sortable" data-sort="asset_tag" onclick="toggleResSort('asset_tag')">Ativo<span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-sort="requester" onclick="toggleResSort('requester')">Solicitante / Turma<span class="sort-arrow">⇅</span></th>
+                  <th class="sortable sorted" data-sort="starts_at" onclick="toggleResSort('starts_at')">Período<span class="sort-arrow">▼</span></th>
+                  <th class="sortable" data-sort="status" onclick="toggleResSort('status')">Status<span class="sort-arrow">⇅</span></th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="reservations-tbody">
+                <tr><td colspan="5" class="empty">Carregando reservas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="reservations-count">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: CSV -->
+      <section id="panel-csv" class="panel">
+        <div class="card">
+          <h3 style="font-size:0.95rem;margin-bottom:0.4rem;">Importar Planilha CSV (Google Sheets / Excel)</h3>
+          <p class="muted" style="margin-bottom:0.9rem;">
+            Aceita as colunas <code>Id, SN (Número de Série), Patrimônio, Status, Tipo, Avarias de Funcionamento, Avarias Visuais, Data inspeção, Link das fotos</code>. Reimportar a mesma planilha não duplica inspeções.
+          </p>
+          <form id="form-csv" class="toolbar">
+            <input type="file" id="csv-file" accept=".csv,text/csv" required />
+            <button type="submit" class="btn btn-sm">Importar CSV</button>
+          </form>
+          <div id="csv-result"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:0.95rem;margin-bottom:0.75rem;">Exportar Relatório CSV</h3>
+          <div class="toolbar" style="margin-bottom:0;">
+            <select id="export-status">
+              <option value="">Todos os status</option>
+              <option value="PERFECT">Somente Perfeitos</option>
+              <option value="RESTRICTED">Somente Com Restrições</option>
+              <option value="PENDING_DIAGNOSIS">Somente Diag. Pendente</option>
+              <option value="NEEDS_FORMAT">Somente Para Formatar</option>
+              <option value="MAINTENANCE">Somente Manutenção / Garantia</option>
+              <option value="UNUSABLE">Somente Inutilizados</option>
+            </select>
+            <button class="btn btn-ok btn-sm" onclick="downloadCsv()">Baixar Planilha CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: GUIA PROATI -->
+      <section id="panel-guide" class="panel">
+        <div class="card">
+          <h3 style="font-size:0.98rem;margin-bottom:0.3rem;">Passagem de Bastão — Guia Rápido do PROATI</h3>
+          <p class="muted" style="margin-bottom:1rem;">Fluxo direto para operar o sistema no computador da escola no dia a dia.</p>
+          <div class="guide-grid">
+            <div class="guide-step">
+              <h3>1. Abrir com 1 clique</h3>
+              <p>No Windows, dê duplo clique em <code>scripts\iniciar_proati.bat</code> (no Linux, <code>./scripts/iniciar_proati.sh</code>). Ele inicia o servidor e abre este painel automaticamente.</p>
+              <pre>uvicorn proati.main:app --host 0.0.0.0 --port 8000</pre>
+            </div>
+            <div class="guide-step">
+              <h3>2. Coletar diagnóstico do notebook</h3>
+              <p>Atualiza RAM, espaço livre, bateria e rede sem perder o status manual salvo na escola:</p>
+              <pre>proati-collect --asset-tag 17T --api-url http://IP_DO_PC:8000</pre>
+            </div>
+            <div class="guide-step">
+              <h3>3. Gerenciar ativo e reservas</h3>
+              <p>Clique em <strong>Gerenciar</strong> em qualquer linha para registrar inspeções ou editar SN/Patrimônio/Status. Ativos em <em>Manutenção / Garantia</em> ficam bloqueados automaticamente para reserva.</p>
+            </div>
+            <div class="guide-step">
+              <h3>4. Relatórios e Backup</h3>
+              <p>Clique em <strong>Exportar CSV</strong> para entregar a planilha pronta à direção. Para backup total do sistema (ativos, inspeções e reservas), salve uma cópia de <code>proati_local.db</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: NOVO EQUIPAMENTO -->
+  <div id="modal-create-eq" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Cadastrar Novo Equipamento</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-create-eq')">Fechar</button>
+      </div>
+      <form id="form-equipment">
+        <div class="form-grid">
+          <div class="field">
+            <label for="eq-tag">ID / Etiqueta *</label>
+            <input id="eq-tag" placeholder="Ex.: 17T, TAB-81" required />
+          </div>
+          <div class="field">
+            <label for="eq-type">Tipo</label>
+            <select id="eq-type">
+              <option value="Notebook">Notebook</option>
+              <option value="Tablet">Tablet</option>
+              <option value="Desktop">Desktop</option>
+              <option value="Projetor">Projetor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eq-sn">Número de Série (SN)</label>
+            <input id="eq-sn" placeholder="Ex.: SN-NB-001" />
+          </div>
+          <div class="field">
+            <label for="eq-patrimony">Patrimônio</label>
+            <input id="eq-patrimony" placeholder="Ex.: 2026.000.0001001" />
+          </div>
+          <div class="field full">
+            <label for="eq-status">Status Inicial</label>
+            <select id="eq-status">
+              <option value="PERFECT">Perfeito</option>
+              <option value="RESTRICTED">Funciona com Restrições</option>
+              <option value="PENDING_DIAGNOSIS">Diagnóstico Pendente</option>
+              <option value="NEEDS_FORMAT">Formatar</option>
+              <option value="MAINTENANCE">Manutenção / Garantia</option>
+              <option value="UNUSABLE">Inutilizado</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span></span>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-create-eq')">Cancelar</button>
+            <button type="submit" class="btn btn-sm">Salvar Equipamento</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA RESERVA -->
+  <div id="modal-create-res" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Nova Reserva</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-create-res')">Fechar</button>
+      </div>
+      <div class="toolbar" style="margin-bottom:0.8rem;">
+        <span class="muted">Duração rápida:</span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="setDurationMinutes(50)">1 aula (50m)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="setDurationMinutes(100)">2 aulas (1h40)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="setDurationMinutes(240)">Turno (4h)</button>
+      </div>
+      <form id="form-reservation">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="res-tag">Equipamento *</label>
+            <select id="res-tag" required></select>
+          </div>
+          <div class="field">
+            <label for="res-req">Professor(a) / Solicitante *</label>
+            <input id="res-req" placeholder="Ex.: Prof. Silva" required />
+          </div>
+          <div class="field">
+            <label for="res-room">Turma / Disciplina *</label>
+            <input id="res-room" placeholder="Ex.: Lab 01 — Informática" required />
+          </div>
+          <div class="field">
+            <label for="res-start">Início *</label>
+            <input id="res-start" type="datetime-local" required />
+          </div>
+          <div class="field">
+            <label for="res-end">Término *</label>
+            <input id="res-end" type="datetime-local" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="muted">Conflitos de horário são bloqueados automaticamente</span>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-create-res')">Cancelar</button>
+            <button type="submit" class="btn btn-sm">Confirmar Reserva</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL UNIFICADO: GERENCIAR ATIVO (INSPEÇÕES + EDITAR + EXCLUIR) -->
+  <div id="modal-asset" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="asset-modal-title">Ativo</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-asset')">Fechar</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="btn btn-sm" id="mtab-inspections" onclick="switchAssetModalTab('inspections')">Inspeções</button>
+        <button class="btn btn-ghost btn-sm" id="mtab-edit" onclick="switchAssetModalTab('edit')">Editar Dados</button>
+      </div>
+
+      <div id="asset-pane-inspections">
+        <form id="form-inspection" style="margin-bottom:1rem;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="ins-status">Novo Status *</label>
+              <select id="ins-status">
+                <option value="PERFECT">Perfeito</option>
+                <option value="RESTRICTED">Funciona com Restrições</option>
+                <option value="PENDING_DIAGNOSIS">Diagnóstico Pendente</option>
+                <option value="NEEDS_FORMAT">Formatar</option>
+                <option value="MAINTENANCE">Manutenção / Garantia</option>
+                <option value="UNUSABLE">Inutilizado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ins-inspector">Técnico / PROATI</label>
+              <input id="ins-inspector" placeholder="Ex.: Equipe PROATI" />
+            </div>
+            <div class="field full">
+              <label for="ins-func">Avarias de Funcionamento (Software/Hardware)</label>
+              <input id="ins-func" placeholder="Ex.: Bateria não segura carga, placa Wi-Fi..." />
+            </div>
+            <div class="field full">
+              <label for="ins-vis">Avarias Visuais (Físicas)</label>
+              <input id="ins-vis" placeholder="Ex.: Bom estado, riscos superficiais..." />
+            </div>
+          </div>
+          <div style="margin-top:0.75rem;display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-sm">Registrar Inspeção</button>
+          </div>
+        </form>
+        <div id="inspections-list"></div>
+      </div>
+
+      <div id="asset-pane-edit" style="display:none;">
+        <form id="form-edit">
+          <div class="form-grid">
+            <div class="field">
+              <label for="edit-sn">Número de Série (SN)</label>
+              <input id="edit-sn" placeholder="Ex.: SN-NB-001" />
+            </div>
+            <div class="field">
+              <label for="edit-patrimony">Patrimônio</label>
+              <input id="edit-patrimony" placeholder="Ex.: 2026.000.0001001" />
+            </div>
+            <div class="field">
+              <label for="edit-type">Tipo</label>
+              <select id="edit-type">
+                <option value="Notebook">Notebook</option>
+                <option value="Tablet">Tablet</option>
+                <option value="Desktop">Desktop</option>
+                <option value="Projetor">Projetor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="edit-status">Status Atual</label>
+              <select id="edit-status">
+                <option value="PERFECT">Perfeito</option>
+                <option value="RESTRICTED">Funciona com Restrições</option>
+                <option value="PENDING_DIAGNOSIS">Diagnóstico Pendente</option>
+                <option value="NEEDS_FORMAT">Formatar</option>
+                <option value="MAINTENANCE">Manutenção / Garantia</option>
+                <option value="UNUSABLE">Inutilizado</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteCurrentAsset()">Excluir Ativo</button>
+            <button type="submit" class="btn btn-sm">Salvar Alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STATUS_LABELS = {
+      PERFECT: "Perfeito",
+      RESTRICTED: "Com Restrições",
+      NEEDS_FORMAT: "Formatar",
+      MAINTENANCE: "Manutenção / Garantia",
+      PENDING_DIAGNOSIS: "Diag. Pendente",
+      UNUSABLE: "Inutilizado",
+      ACTIVE: "Ativa",
+      RETURNED: "Devolvida",
+      CANCELLED: "Cancelada"
+    };
+
+    const STATUS_COLORS = {
+      PERFECT: "#22c55e",
+      RESTRICTED: "#f59e0b",
+      PENDING_DIAGNOSIS: "#64748b",
+      NEEDS_FORMAT: "#a855f7",
+      MAINTENANCE: "#3b82f6",
+      UNUSABLE: "#ef4444"
+    };
+
+    const BLOCKED_STATUSES = new Set(["UNUSABLE", "NEEDS_FORMAT", "MAINTENANCE"]);
+    const ALERT_LABELS = {
+      LOW_DISK_SPACE: "Disco < 15%",
+      LOW_BATTERY: "Bateria < 20%",
+      NETWORK_UNAVAILABLE: "Sem Rede"
+    };
+
+    const PAGE_SIZE = 20;
+    const STATUS_ORDER = {
+      PERFECT: 0,
+      RESTRICTED: 1,
+      PENDING_DIAGNOSIS: 2,
+      NEEDS_FORMAT: 3,
+      MAINTENANCE: 4,
+      UNUSABLE: 5
+    };
+    const RES_STATUS_ORDER = { ACTIVE: 0, RETURNED: 1, CANCELLED: 2 };
+
+    let currentPage = 1;
+    let activeTab = "inventory";
+    let typeFilter = "";
+    let onlyAlertsFilter = false;
+    let resStatusFilter = "";
+    let eqSortKey = "asset_tag";
+    let eqSortDir = "asc";
+    let resSortKey = "starts_at";
+    let resSortDir = "desc";
+    let currentAssetTag = null;
+    let allEquipments = [];
+    let allReservations = [];
+
+    const PAGE_META = {
+      inventory: ["Inventário de Equipamentos", "Visão geral do parque de TI, telemetria e vistorias", "+ Novo Ativo", openCreateEquipmentModal],
+      reservations: ["Agenda de Reservas", "Empréstimos por turno, professor e turma sem conflito de horário", "+ Nova Reserva", openCreateReservationModal],
+      csv: ["Importar e Exportar CSV", "Sincronize planilhas do Google Sheets e Excel com idempotência", "+ Novo Ativo", openCreateEquipmentModal],
+      guide: ["Guia Rápido do PROATI", "Instruções de operação diária, coletor e backup", "+ Novo Ativo", openCreateEquipmentModal]
+    };
+
+    function initTheme() {
+      const saved = localStorage.getItem("proati-theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.getElementById("btn-theme").textContent = saved === "dark" ? "Tema Claro" : "Tema Escuro";
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("proati-theme", next);
+      document.getElementById("btn-theme").textContent = next === "dark" ? "Tema Claro" : "Tema Escuro";
+    }
+
+    function naturalTagCompare(a, b) {
+      return a.asset_tag.localeCompare(b.asset_tag, "pt-BR", { numeric: true, sensitivity: "base" });
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + (isError ? "err" : "ok");
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 4200);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const resp = await fetch(url, options);
+      if (resp.status === 204) return null;
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const errMsg = data?.error?.message || data?.detail?.[0]?.msg || data?.detail || `Erro HTTP ${resp.status}`;
+        throw new Error(errMsg);
+      }
+      return data;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab));
+      const [h, sub, ctaLabel, ctaFn] = PAGE_META[tab];
+      document.getElementById("page-heading").textContent = h;
+      document.getElementById("page-sub").textContent = sub;
+      const cta = document.getElementById("primary-cta");
+      cta.textContent = ctaLabel;
+      cta.onclick = ctaFn;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openCreateEquipmentModal() { openModal("modal-create-eq"); }
+    function openCreateReservationModal() {
+      document.getElementById("res-start").value = toLocalInput(new Date());
+      setDurationMinutes(100);
+      openModal("modal-create-res");
+    }
+
+    function setTypeFilter(val) {
+      typeFilter = val;
+      currentPage = 1;
+      document.querySelectorAll("#type-seg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === val));
+      renderEquipments();
+    }
+
+    function toggleAlertsFilter() {
+      onlyAlertsFilter = !onlyAlertsFilter;
+      currentPage = 1;
+      document.getElementById("btn-only-alerts").className = onlyAlertsFilter
+        ? "btn btn-sm btn-alert-active"
+        : "btn btn-ghost btn-sm";
+      renderEquipments();
+    }
+
+    function setResStatusFilter(st) {
+      resStatusFilter = st;
+      document.querySelectorAll("#res-status-seg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.st === st));
+      renderReservations();
+    }
+
+    function quickFilter(mode) {
+      switchTab("inventory");
+      typeFilter = "";
+      onlyAlertsFilter = false;
+      document.getElementById("filter-search").value = "";
+      document.getElementById("filter-status").value = "";
+      document.getElementById("btn-only-alerts").className = "btn btn-ghost btn-sm";
+      document.querySelectorAll("#type-seg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === ""));
+      if (mode === "alerts") {
+        onlyAlertsFilter = true;
+        document.getElementById("btn-only-alerts").className = "btn btn-sm btn-alert-active";
+      } else if (mode === "available") {
+        document.getElementById("filter-status").value = "PERFECT";
+      }
+      currentPage = 1;
+      renderEquipments();
+    }
+
+    function filterByStatus(statusKey) {
+      switchTab("inventory");
+      document.getElementById("filter-status").value = statusKey;
+      currentPage = 1;
+      renderEquipments();
+    }
+
+    function changePage(delta) {
+      currentPage += delta;
+      renderEquipments();
+    }
+
+    function updateSortHeaders(rowId, activeKey, activeDir) {
+      document.querySelectorAll(`#${rowId} th.sortable`).forEach((th) => {
+        const isSorted = th.dataset.sort === activeKey;
+        th.classList.toggle("sorted", isSorted);
+        const arrow = th.querySelector(".sort-arrow");
+        if (arrow) arrow.textContent = isSorted ? (activeDir === "asc" ? "▲" : "▼") : "⇅";
+      });
+    }
+
+    function toggleEqSort(key) {
+      if (eqSortKey === key) {
+        eqSortDir = eqSortDir === "asc" ? "desc" : "asc";
+      } else {
+        eqSortKey = key;
+        eqSortDir = key === "telemetry" ? "desc" : "asc";
+      }
+      currentPage = 1;
+      updateSortHeaders("eq-thead-row", eqSortKey, eqSortDir);
+      renderEquipments();
+    }
+
+    function toggleResSort(key) {
+      if (resSortKey === key) {
+        resSortDir = resSortDir === "asc" ? "desc" : "asc";
+      } else {
+        resSortKey = key;
+        resSortDir = key === "starts_at" ? "desc" : "asc";
+      }
+      updateSortHeaders("res-thead-row", resSortKey, resSortDir);
+      renderReservations();
+    }
+
+    function telemetryScore(eq) {
+      if (eq.health_alerts && eq.health_alerts.length > 0) {
+        return 1000 + eq.health_alerts.length * 100;
+      }
+      if (eq.last_collected_at) {
+        const diskPct = (eq.disk_total_gb && eq.disk_free_gb !== null)
+          ? (eq.disk_free_gb / eq.disk_total_gb) * 100
+          : 100;
+        const batPct = eq.battery_percent !== null ? eq.battery_percent : 100;
+        return 500 - Math.min(diskPct, batPct);
+      }
+      return -1;
+    }
+
+    function compareEquipments(a, b) {
+      const mul = eqSortDir === "asc" ? 1 : -1;
+      if (eqSortKey === "asset_tag") {
+        return naturalTagCompare(a, b) * mul;
+      }
+      if (eqSortKey === "sn") {
+        const sa = (a.serial_number || a.patrimony_number || "").trim();
+        const sb = (b.serial_number || b.patrimony_number || "").trim();
+        if (!sa && !sb) return naturalTagCompare(a, b);
+        if (!sa) return 1;
+        if (!sb) return -1;
+        const cmp = sa.localeCompare(sb, "pt-BR", { numeric: true, sensitivity: "base" });
+        return cmp !== 0 ? cmp * mul : naturalTagCompare(a, b);
+      }
+      if (eqSortKey === "status") {
+        const oa = STATUS_ORDER[a.status] ?? 99;
+        const ob = STATUS_ORDER[b.status] ?? 99;
+        return oa !== ob ? (oa - ob) * mul : naturalTagCompare(a, b);
+      }
+      if (eqSortKey === "telemetry") {
+        const sa = telemetryScore(a);
+        const sb = telemetryScore(b);
+        return sa !== sb ? (sa - sb) * mul : naturalTagCompare(a, b);
+      }
+      return naturalTagCompare(a, b);
+    }
+
+    function compareReservations(a, b) {
+      const mul = resSortDir === "asc" ? 1 : -1;
+      if (resSortKey === "asset_tag") {
+        return a.asset_tag.localeCompare(b.asset_tag, "pt-BR", { numeric: true, sensitivity: "base" }) * mul;
+      }
+      if (resSortKey === "requester") {
+        const cmp = `${a.requester_name} ${a.room_or_class}`.localeCompare(`${b.requester_name} ${b.room_or_class}`, "pt-BR", { sensitivity: "base" });
+        return cmp !== 0 ? cmp * mul : (new Date(b.starts_at) - new Date(a.starts_at));
+      }
+      if (resSortKey === "status") {
+        const oa = RES_STATUS_ORDER[a.status] ?? 99;
+        const ob = RES_STATUS_ORDER[b.status] ?? 99;
+        return oa !== ob ? (oa - ob) * mul : (new Date(b.starts_at) - new Date(a.starts_at));
+      }
+      return (new Date(a.starts_at) - new Date(b.starts_at)) * mul;
+    }
+
+    async function loadMeta() {
+      const m = await apiFetch("/api/v1/meta");
+      if (m?.school_name) {
+        document.getElementById("brand-subtitle").textContent = m.school_name;
+        document.title = `PROATI Asset Manager — ${m.school_name}`;
+      }
+    }
+
+    async function loadSummary() {
+      const s = await apiFetch("/api/v1/reports/summary");
+      document.getElementById("kpi-total").textContent = s.total_equipments;
+      document.getElementById("nav-count-eq").textContent = s.total_equipments;
+      const typesText = Object.entries(s.by_type).map(([k, v]) => `${v} ${k}`).join(" • ") || "Nenhum ativo";
+      document.getElementById("kpi-types").textContent = typesText;
+      document.getElementById("kpi-available").textContent = s.available_for_reservation;
+      document.getElementById("kpi-rate").textContent = `${s.availability_rate_percent}% da frota`;
+      document.getElementById("kpi-reservations").textContent = s.active_reservations_now;
+      document.getElementById("nav-count-res").textContent = s.active_reservations_now;
+      document.getElementById("kpi-alerts").textContent = s.equipments_with_alerts.length;
+
+      const bar = document.getElementById("health-bar");
+      const legend = document.getElementById("health-legend");
+      const order = ["PERFECT", "RESTRICTED", "PENDING_DIAGNOSIS", "NEEDS_FORMAT", "MAINTENANCE", "UNUSABLE"];
+      const total = s.total_equipments || 1;
+      bar.innerHTML = order
+        .filter((st) => (s.by_status[st] || 0) > 0)
+        .map((st) => `<div class="health-seg" style="width:${(s.by_status[st] / total) * 100}%;background:${STATUS_COLORS[st]};" title="${STATUS_LABELS[st]}: ${s.by_status[st]}" onclick="filterByStatus('${st}')"></div>`)
+        .join("");
+      legend.innerHTML = order
+        .filter((st) => (s.by_status[st] || 0) > 0)
+        .map((st) => `<span class="legend-item" onclick="filterByStatus('${st}')"><span class="dot" style="background:${STATUS_COLORS[st]}"></span>${STATUS_LABELS[st]} <strong>${s.by_status[st]}</strong></span>`)
+        .join("");
+    }
+
+    function formatHealthCell(eq) {
+      const alertsHtml = eq.health_alerts.length
+        ? `<div style="margin-bottom:2px;">${eq.health_alerts.map((a) => `<span class="alert-pill">${ALERT_LABELS[a] || a}</span>`).join("")}</div>`
+        : "";
+      if (!eq.last_collected_at) {
+        return alertsHtml || '<span class="muted">Sem coleta local</span>';
+      }
+      const parts = [];
+      if (eq.ram_total_gb) parts.push(`${eq.ram_total_gb} GB`);
+      if (eq.disk_total_gb && eq.disk_free_gb !== null) {
+        parts.push(`Disco ${Math.round((eq.disk_free_gb / eq.disk_total_gb) * 100)}%`);
+      }
+      if (eq.battery_percent !== null) {
+        parts.push(`Bat ${eq.battery_percent}%${eq.battery_plugged ? "⚡" : ""}`);
+      }
+      return `${alertsHtml}<div class="muted">${parts.join(" · ") || eq.os_name || "Coletado"}</div>`;
+    }
+
+    async function loadEquipments() {
+      allEquipments = (await apiFetch("/api/v1/equipments?limit=200")).sort(naturalTagCompare);
+      const select = document.getElementById("res-tag");
+      select.innerHTML = allEquipments.length
+        ? allEquipments.map((e) => {
+            const blocked = BLOCKED_STATUSES.has(e.status) ? " [BLOQUEADO]" : "";
+            return `<option value="${e.asset_tag}">${e.asset_tag} — ${e.equipment_type} (${STATUS_LABELS[e.status]})${blocked}</option>`;
+          }).join("")
+        : '<option value="">Cadastre um equipamento primeiro</option>';
+      renderEquipments();
+    }
+
+    function renderEquipments() {
+      const q = document.getElementById("filter-search").value.trim().toLowerCase();
+      const statusVal = document.getElementById("filter-status").value;
+
+      const filtered = allEquipments.filter((eq) => {
+        if (typeFilter && eq.equipment_type !== typeFilter) return false;
+        if (statusVal && eq.status !== statusVal) return false;
+        if (onlyAlertsFilter && eq.health_alerts.length === 0) return false;
+        if (q) {
+          const hay = `${eq.asset_tag} ${eq.serial_number || ""} ${eq.patrimony_number || ""} ${eq.hostname || ""} ${eq.os_name || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort(compareEquipments);
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      document.getElementById("inventory-count").textContent =
+        `Exibindo ${pageItems.length} de ${filtered.length} ativos filtrados (${allEquipments.length} total)`;
+      document.getElementById("page-indicator").textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById("btn-prev").disabled = currentPage <= 1;
+      document.getElementById("btn-next").disabled = currentPage >= totalPages;
+
+      const tbody = document.getElementById("equipments-tbody");
+      if (!pageItems.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhum ativo encontrado com esses filtros.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = pageItems.map((eq) => {
+        const idsHtml = [
+          eq.serial_number ? `<div><code>${eq.serial_number}</code></div>` : "",
+          eq.patrimony_number ? `<div class="muted">${eq.patrimony_number}</div>` : ""
+        ].filter(Boolean).join("") || '<span class="muted">—</span>';
+
+        return `
+          <tr>
+            <td>
+              <div class="asset-cell">
+                <strong>${eq.asset_tag}</strong>
+                <span class="type-chip">${eq.equipment_type}</span>
+              </div>
+            </td>
+            <td style="white-space:nowrap;">${idsHtml}</td>
+            <td><span class="badge st-${eq.status}">${STATUS_LABELS[eq.status] || eq.status}</span></td>
+            <td>${formatHealthCell(eq)}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button class="btn btn-ghost btn-sm" onclick="openAssetModal('${eq.asset_tag}', 'inspections')">Gerenciar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadReservations() {
+      allReservations = await apiFetch("/api/v1/reservations");
+      renderReservations();
+    }
+
+    function renderReservations() {
+      const q = document.getElementById("res-filter-search").value.trim().toLowerCase();
+      const filtered = allReservations.filter((r) => {
+        if (resStatusFilter && r.status !== resStatusFilter) return false;
+        if (q) {
+          const hay = `${r.asset_tag} ${r.requester_name} ${r.room_or_class} ${r.notes || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort(compareReservations);
+      document.getElementById("reservations-count").textContent =
+        `Exibindo ${filtered.length} de ${allReservations.length} reservas`;
+
+      const tbody = document.getElementById("reservations-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhuma reserva encontrada.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((r) => {
+        const start = new Date(r.starts_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const end = new Date(r.ends_at).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        const actions = r.status === "ACTIVE"
+          ? `<div style="display:inline-flex;gap:0.35rem;justify-content:flex-end;">
+               <button class="btn btn-ok btn-sm" onclick="finishReservation(${r.id}, 'return')">Devolver</button>
+               <button class="btn btn-danger btn-sm" onclick="finishReservation(${r.id}, 'cancel')">Cancelar</button>
+             </div>`
+          : '<span class="muted">Encerrada</span>';
+        return `
+          <tr>
+            <td style="white-space:nowrap;"><strong>${r.asset_tag}</strong></td>
+            <td>
+              <div><strong>${r.requester_name}</strong></div>
+              <div class="muted">${r.room_or_class}</div>
+            </td>
+            <td style="white-space:nowrap;">${start} – ${end}</td>
+            <td><span class="badge st-${r.status}">${STATUS_LABELS[r.status] || r.status}</span></td>
+            <td style="text-align:right;white-space:nowrap;">${actions}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function openAssetModal(tag, tab = "inspections") {
+      const eq = allEquipments.find((e) => e.asset_tag === tag);
+      if (!eq) return;
+      currentAssetTag = tag;
+      document.getElementById("asset-modal-title").textContent = `${eq.asset_tag} · ${eq.equipment_type}`;
+      document.getElementById("ins-status").value = eq.status;
+      document.getElementById("edit-sn").value = eq.serial_number || "";
+      document.getElementById("edit-patrimony").value = eq.patrimony_number || "";
+      document.getElementById("edit-type").value = eq.equipment_type;
+      document.getElementById("edit-status").value = eq.status;
+      switchAssetModalTab(tab);
+      openModal("modal-asset");
+      await loadInspectionsModal(tag);
+    }
+
+    function switchAssetModalTab(tab) {
+      document.getElementById("asset-pane-inspections").style.display = tab === "inspections" ? "block" : "none";
+      document.getElementById("asset-pane-edit").style.display = tab === "edit" ? "block" : "none";
+      document.getElementById("mtab-inspections").className = tab === "inspections" ? "btn btn-sm" : "btn btn-ghost btn-sm";
+      document.getElementById("mtab-edit").className = tab === "edit" ? "btn btn-sm" : "btn btn-ghost btn-sm";
+    }
+
+    async function loadInspectionsModal(tag) {
+      const items = await apiFetch(`/api/v1/equipments/${encodeURIComponent(tag)}/inspections`);
+      const container = document.getElementById("inspections-list");
+      if (!items.length) {
+        container.innerHTML = '<div class="empty">Nenhuma inspeção registrada para este ativo.</div>';
+        return;
+      }
+      container.innerHTML = items.map((i) => `
+        <div style="border-top:1px solid var(--border);padding:0.7rem 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${i.inspected_at}</strong>
+            <span class="badge st-${i.status_snapshot}">${STATUS_LABELS[i.status_snapshot]}</span>
+          </div>
+          <div class="muted" style="margin-top:0.2rem;">
+            Func.: ${i.functional_issues || "—"} | Visuais: ${i.visual_issues || "—"}
+          </div>
+          ${i.notes ? `<div class="muted">Obs.: ${i.notes}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("form-equipment").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch("/api/v1/equipments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            asset_tag: document.getElementById("eq-tag").value,
+            serial_number: document.getElementById("eq-sn").value.trim() || null,
+            patrimony_number: document.getElementById("eq-patrimony").value.trim() || null,
+            equipment_type: document.getElementById("eq-type").value,
+            status: document.getElementById("eq-status").value
+          })
+        });
+        document.getElementById("form-equipment").reset();
+        closeModal("modal-create-eq");
+        showToast("Equipamento cadastrado!");
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("form-edit").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch(`/api/v1/equipments/${encodeURIComponent(currentAssetTag)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            serial_number: document.getElementById("edit-sn").value,
+            patrimony_number: document.getElementById("edit-patrimony").value,
+            equipment_type: document.getElementById("edit-type").value,
+            status: document.getElementById("edit-status").value
+          })
+        });
+        closeModal("modal-asset");
+        showToast(`Ativo ${currentAssetTag} atualizado!`);
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function deleteCurrentAsset() {
+      if (!confirm(`Remover o ativo ${currentAssetTag} e todo o seu histórico?`)) return;
+      try {
+        await apiFetch(`/api/v1/equipments/${encodeURIComponent(currentAssetTag)}`, { method: "DELETE" });
+        closeModal("modal-asset");
+        showToast(`Ativo ${currentAssetTag} removido.`);
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById("form-inspection").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch(`/api/v1/equipments/${encodeURIComponent(currentAssetTag)}/inspections`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status_snapshot: document.getElementById("ins-status").value,
+            inspector_name: document.getElementById("ins-inspector").value || null,
+            functional_issues: document.getElementById("ins-func").value || null,
+            visual_issues: document.getElementById("ins-vis").value || null
+          })
+        });
+        document.getElementById("ins-func").value = "";
+        document.getElementById("ins-vis").value = "";
+        showToast("Inspeção registrada e status atualizado!");
+        await loadInspectionsModal(currentAssetTag);
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const toLocalInput = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+    function setDurationMinutes(mins) {
+      const startEl = document.getElementById("res-start");
+      const base = startEl.value ? new Date(startEl.value) : new Date();
+      if (!startEl.value) startEl.value = toLocalInput(base);
+      document.getElementById("res-end").value = toLocalInput(new Date(base.getTime() + mins * 60 * 1000));
+    }
+
+    document.getElementById("form-reservation").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch("/api/v1/reservations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            asset_tag: document.getElementById("res-tag").value,
+            requester_name: document.getElementById("res-req").value,
+            room_or_class: document.getElementById("res-room").value,
+            starts_at: new Date(document.getElementById("res-start").value).toISOString(),
+            ends_at: new Date(document.getElementById("res-end").value).toISOString()
+          })
+        });
+        document.getElementById("form-reservation").reset();
+        closeModal("modal-create-res");
+        showToast("Reserva confirmada!");
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function finishReservation(id, action) {
+      try {
+        await apiFetch(`/api/v1/reservations/${id}/${action}`, { method: "POST" });
+        showToast(action === "return" ? "Devolução registrada!" : "Reserva cancelada!");
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    document.getElementById("form-csv").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("csv-file");
+      if (!fileInput.files.length) return;
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      try {
+        const res = await apiFetch("/api/v1/reports/import-csv", { method: "POST", body: fd });
+        document.getElementById("csv-result").innerHTML =
+          `<div class="muted" style="margin-top:0.5rem;"><strong>Concluído:</strong> ${res.created} criados · ${res.updated} atualizados · ${res.inspections_created} inspeções · ${res.errors.length} erros</div>`;
+        showToast("Planilha CSV importada!");
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function downloadCsv() {
+      const st = document.getElementById("export-status")?.value || "";
+      const url = st ? `/api/v1/reports/export-csv?status=${encodeURIComponent(st)}` : "/api/v1/reports/export-csv";
+      window.location.href = url;
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadMeta(), loadSummary(), loadEquipments(), loadReservations()]);
+    }
+
+    // Close modals when clicking backdrop or pressing Escape
+    document.querySelectorAll(".modal-backdrop").forEach((m) => {
+      m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+    });
+
+    initTheme();
+    refreshAll();
+  </script>
+</body>
+</html>
